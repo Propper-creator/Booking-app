@@ -154,17 +154,10 @@ module.exports = async (req, res) => {
     Authorization: `Bearer ${serviceKey}`,
   };
 
-  try {
-    const overlapParams = new URLSearchParams({
-      select: "id",
-      starts_at: `lt.${endsAt}`,
-      ends_at: `gt.${startsAt}`,
-      status: "in.(PENDING,CONFIRMED)",
-      limit: "1",
-    });
+  try {    const overlapQuery = `select=id&starts_at=lt.${encodeURIComponent(endsAt)}&ends_at=gt.${encodeURIComponent(startsAt)}&status=in.(PENDING,CONFIRMED)&limit=1`;
 
     const overlapResponse = await fetch(
-      `${supabaseUrl}/rest/v1/bookings?${overlapParams}`,
+      `${supabaseUrl}/rest/v1/bookings?${overlapQuery}`,
       {
         headers: supabaseHeaders,
       }
