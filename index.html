@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book a Session</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      label {
+        display: block;
+        margin-top: 12px;
+        font-weight: bold;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        margin-top: 4px;
+        box-sizing: border-box;
+      }
+
+      button {
+        margin-top: 16px;
+        padding: 12px;
+        width: 100%;
+        background: #000;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+      }
+
+      #msg {
+        margin-top: 16px;
+        font-weight: bold;
+      }
+
+      .honeypot {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Book a Session</h1>
+
+    <p>
+      Choose your preferred date and time. Your booking request will be reviewed
+      and confirmed.
+    </p>
+
+    <form id="form">
+      <label>
+        Full Name
+        <input type="text" name="clientName" required />
+      </label>
+
+      <label>
+        Email Address
+        <input type="email" name="clientEmail" required />
+      </label>
+
+      <label>
+        Phone Number
+        <input type="tel" name="clientPhone" />
+      </label>
+
+      <label>
+        Date
+        <input type="date" name="date" required />
+      </label>
+
+      <label>
+        Time
+        <select name="time" required>
+          <option value="">Select time</option>
+          <option value="09:00">09:00</option>
+          <option value="09:30">09:30</option>
+          <option value="10:00">10:00</option>
+          <option value="10:30">10:30</option>
+          <option value="11:00">11:00</option>
+          <option value="11:30">11:30</option>
+          <option value="12:00">12:00</option>
+          <option value="14:00">14:00</option>
+          <option value="14:30">14:30</option>
+          <option value="15:00">15:00</option>
+          <option value="15:30">15:30</option>
+          <option value="16:00">16:00</option>
+          <option value="16:30">16:30</option>
+        </select>
+      </label>
+
+      <label>
+        Reason for Visit
+        <textarea name="reason" rows="4"></textarea>
+      </label>
+
+      <input
+        class="honeypot"
+        type="text"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+      />
+
+      <button type="submit">Submit Booking</button>
+    </form>
+
+    <div id="msg"></div>
+
+    <script>
+      const form = document.getElementById("form");
+      const msg = document.getElementById("msg");
+
+      form.date.min = new Date().toISOString().split("T")[0];
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        msg.textContent = "Submitting...";
+
+        const startsAt = new Date(`${form.date.value}T${form.time.value}:00`);
+
+        if (!form.date.value || !form.time.value || isNaN(startsAt.getTime())) {
+          msg.textContent = "Please choose a valid date and time.";
+          return;
+        }
+
+        const endsAt = new Date(startsAt.getTime() + 30 * 60000);
+
+        const payload = {
+          clientName: form.clientName.value.trim(),
+          clientEmail: form.clientEmail.value.trim(),
+          clientPhone: form.clientPhone.value.trim(),
+          reason: form.reason.value.trim(),
+          website: form.website.value,
+          startsAt: startsAt.toISOString(),
+          endsAt: endsAt.toISOString(),
+        };
+
+        try {
+          const res = await fetch("/api/bookings", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            form.reset();
+            msg.textContent =
+              data.message || "Booking request submitted successfully.";
+          } else {
+            msg.textContent = data.error || "Something went wrong.";
+          }
+        } catch (error) {
+          msg.textContent = "Network error. Please try again.";
+        }
+      });
+    </script>
+  </body>
+</html>
